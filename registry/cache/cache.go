@@ -241,6 +241,7 @@ func (c *cache) get(service string) ([]*registry.Service, error) {
 		// cache results
 		cp := util.Copy(services)
 		c.Lock()
+		c.set(service, services)
 		for _, s := range services {
 			c.updateNodeTTLs(service, s.Nodes)
 		}
