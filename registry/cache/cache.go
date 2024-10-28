@@ -139,6 +139,7 @@ func (c *cache) del(service string) {
 	delete(c.cache, service)
 	delete(c.ttls, service)
 	delete(c.nttls, service)
+	delete(c.nttls, service)
 	delete(c.lastRefreshAttempt, service)
 }
 
@@ -278,6 +279,14 @@ func (c *cache) get(service string) ([]*registry.Service, error) {
 func (c *cache) set(service string, services []*registry.Service) {
 	c.cache[service] = services
 	c.ttls[service] = time.Now().Add(c.opts.TTL)
+	for _, s := range services {
+		for _, n := range s.Nodes {
+			if c.nttls[s.Name] == nil {
+				c.nttls[s.Name] = make(map[string]time.Time)
+			}
+			c.nttls[s.Name][n.Id] = time.Now().Add(c.opts.TTL)
+		}
+	}
 }
 
 func (c *cache) updateNodeTTLs(name string, nodes []*registry.Node) {
@@ -582,6 +591,14 @@ func New(r registry.Registry, opts ...Option) Cache {
 	}
 
 	return &cache{
+		Registry:       r,
+		opts:           options,
+		watched:        make(map[string]bool),
+		watchedRunning: make(map[string]bool),
+		cache:          make(map[string][]*registry.Service),
+		ttls:           make(map[string]time.Time),
+		nttls:          make(map[string]map[string]time.Time),
+		exit:           make(chan bool),
 		Registry:           r,
 		opts:               options,
 		watched:            make(map[string]bool),
