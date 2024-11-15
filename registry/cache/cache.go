@@ -9,9 +9,9 @@ import (
 
 	"golang.org/x/sync/singleflight"
 
-	log "go-micro.dev/v5/logger"
-	"go-micro.dev/v5/registry"
-	util "go-micro.dev/v5/internal/util/registry"
+	log "go-micro.dev/v4/logger"
+	"go-micro.dev/v4/registry"
+	util "go-micro.dev/v4/util/registry"
 )
 
 // Cache is the registry cache interface.
@@ -111,6 +111,7 @@ func (c *cache) isValid(services []*registry.Service, ttl time.Time) bool {
 		for _, n := range s.Nodes {
 			nttl := c.nttls[s.Name][n.Id]
 			if time.Since(nttl) > 0 {
+				delete(c.nttls, s.Name)
 				return false
 			}
 		}
@@ -290,6 +291,14 @@ func (c *cache) updateNodeTTLs(name string, nodes []*registry.Node) {
 		if time.Since(nttl) > 0 {
 			delete(c.nttls[name], nodeId)
 		}
+}
+
+func (c *cache) updateNodeTTLs(name string, nodes []*registry.Node) {
+	if c.nttls[name] == nil {
+		c.nttls[name] = make(map[string]time.Time)
+	}
+	for _, node := range nodes {
+		c.nttls[name][node.Id] = time.Now().Add(c.opts.TTL)
 	}
 }
 
