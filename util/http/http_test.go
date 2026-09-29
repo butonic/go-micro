@@ -16,7 +16,8 @@ func TestRoundTripper(t *testing.T) {
 		WithRegistry(m),
 	)
 
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`hello world`))
 	})
 
@@ -26,7 +27,7 @@ func TestRoundTripper(t *testing.T) {
 	}
 	defer l.Close()
 
-	go http.Serve(l, nil)
+	go http.Serve(l, mux)
 
 	m.Register(&registry.Service{
 		Name: "example.com",

@@ -79,7 +79,8 @@ func TestCallRetry(t *testing.T) {
 		return func(_ context.Context, _ *registry.Node, _ Request, _ interface{}, _ CallOptions) error {
 			called++
 			if called == 1 {
-				return errors.InternalServerError("test.error", "retry request")
+				// 500 errors are not retried, only timeouts (see RetryOnError)
+				return errors.Timeout("test.error", "retry request")
 			}
 
 			// don't do the call
@@ -104,8 +105,8 @@ func TestCallRetry(t *testing.T) {
 		t.Fatal("call with address error", err)
 	}
 
-	// num calls
-	if called < c.Options().CallOptions.Retries+1 {
+	// the first call failed, so the request should have been retried at least once
+	if called < 2 {
 		t.Fatal("request not retried")
 	}
 }

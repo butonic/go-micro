@@ -331,7 +331,7 @@ func (k *kubernetes) Logs(s *runtime.Service, options ...runtime.LogsOption) (ru
 		go func() {
 			records, err := klo.Read()
 			if err != nil {
-				k.options.Logger.Logf(log.ErrorLevel, "Failed to get logs for service '%v' from k8s: %v", err)
+				k.options.Logger.Logf(log.ErrorLevel, "Failed to get logs for service '%s' from k8s: %v", s.Name, err)
 				return
 			}
 			// @todo: this might actually not run before podLogStream starts

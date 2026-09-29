@@ -37,8 +37,6 @@ func TestStream(t *testing.T) {
 }
 
 func runTestStream(t *testing.T, stream Stream) {
-	t.Parallel()
-
 	// TestMissingTopic will test the topic validation on publish
 	t.Run("TestMissingTopic", func(t *testing.T) {
 		t.Parallel()
@@ -59,6 +57,7 @@ func runTestStream(t *testing.T, stream Stream) {
 
 		// setup the subscriber async
 		var wg sync.WaitGroup
+		wg.Add(1)
 
 		go func() {
 			timeout := time.NewTimer(time.Millisecond * 250)
@@ -69,19 +68,19 @@ func runTestStream(t *testing.T, stream Stream) {
 				assert.Equal(t, event.Metadata, metadata, "Metadata didn't match")
 
 				var result testPayload
-				err = event.Unmarshal(&result)
-				assert.Nil(t, err, "Error decoding result")
+				uerr := event.Unmarshal(&result)
+				assert.Nil(t, uerr, "Error decoding result")
 				assert.Equal(t, result, *payload, "Payload didn't match")
 
 				wg.Done()
 			case <-timeout.C:
-				t.Fatalf("Event was not received")
+				wg.Done()
+				t.Error("Event was not received")
 			}
 		}()
 
 		err = stream.Publish("test", payload, WithMetadata(metadata))
 		assert.Nil(t, err, "Publishing a valid message should not return an error")
-		wg.Add(1)
 
 		// wait for the subscriber to receive the message or timeout
 		wg.Wait()
@@ -103,6 +102,7 @@ func runTestStream(t *testing.T, stream Stream) {
 
 		// setup the subscriber async
 		var wg sync.WaitGroup
+		wg.Add(2)
 
 		go func() {
 			timeout := time.NewTimer(time.Millisecond * 250)
@@ -113,19 +113,19 @@ func runTestStream(t *testing.T, stream Stream) {
 				assert.Equal(t, event.Metadata, metadata, "Metadata didn't match")
 
 				var result testPayload
-				err = event.Unmarshal(&result)
-				assert.Nil(t, err, "Error decoding result")
+				uerr := event.Unmarshal(&result)
+				assert.Nil(t, uerr, "Error decoding result")
 				assert.Equal(t, result, *payload, "Payload didn't match")
 
 				wg.Done()
 			case <-timeout.C:
-				t.Fatalf("Event was not received")
+				wg.Done()
+				t.Error("Event was not received")
 			}
 		}()
 
 		err = stream.Publish(topic, payload, WithMetadata(metadata))
 		assert.Nil(t, err, "Publishing a valid message should not return an error")
-		wg.Add(2)
 
 		// create the second subscriber
 		evChan2, err := stream.Consume(topic,
@@ -143,13 +143,14 @@ func runTestStream(t *testing.T, stream Stream) {
 				assert.Equal(t, event.Metadata, metadata, "Metadata didn't match")
 
 				var result testPayload
-				err = event.Unmarshal(&result)
-				assert.Nil(t, err, "Error decoding result")
+				uerr := event.Unmarshal(&result)
+				assert.Nil(t, uerr, "Error decoding result")
 				assert.Equal(t, result, *payload, "Payload didn't match")
 
 				wg.Done()
 			case <-timeout.C:
-				t.Fatalf("Event was not received")
+				wg.Done()
+				t.Error("Event was not received")
 			}
 		}()
 

@@ -43,7 +43,7 @@ func (h *handler) Open(ctx context.Context, req *proto.OpenRequest, rsp *proto.O
 	}
 	file, err := os.OpenFile(path, flags, 0666)
 	if err != nil {
-		return errors.InternalServerError("go.micro.server", err.Error())
+		return errors.InternalServerError("go.micro.server", "%s", err)
 	}
 
 	rsp.Id = h.session.Add(file)
@@ -64,7 +64,7 @@ func (h *handler) Stat(ctx context.Context, req *proto.StatRequest, rsp *proto.S
 	path := filepath.Join(h.readDir, req.Filename)
 	fi, err := os.Stat(path)
 	if os.IsNotExist(err) {
-		return errors.InternalServerError("go.micro.srv.file", err.Error())
+		return errors.InternalServerError("go.micro.srv.file", "%s", err)
 	}
 
 	if fi.IsDir() {
@@ -89,7 +89,7 @@ func (h *handler) Read(ctx context.Context, req *proto.ReadRequest, rsp *proto.R
 	rsp.Data = make([]byte, req.Size)
 	n, err := file.ReadAt(rsp.Data, req.Offset)
 	if err != nil && err != io.EOF {
-		return errors.InternalServerError("go.micro.srv.file", err.Error())
+		return errors.InternalServerError("go.micro.srv.file", "%s", err)
 	}
 
 	if err == io.EOF {
@@ -114,7 +114,7 @@ func (h *handler) Write(ctx context.Context, req *proto.WriteRequest, rsp *proto
 		return err
 	}
 
-	h.logger.Logf(log.DebugLevel, "Write sessionId=%d, Offset=%d, n=%d", req.Id, req.Offset)
+	h.logger.Logf(log.DebugLevel, "Write sessionId=%d, Offset=%d", req.Id, req.Offset)
 
 	return nil
 }

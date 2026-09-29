@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"errors"
 	"io"
 	"net"
 	"sync"
@@ -126,10 +127,11 @@ func TestHTTPTransportError(t *testing.T) {
 		for {
 			var m Message
 			if err := sock.Recv(&m); err != nil {
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					return
 				}
-				t.Fatal(err)
+				t.Errorf("Unexpected recv err: %v", err)
+				return
 			}
 
 			sock.(*httpTransportSocket).error(&Message{
@@ -203,7 +205,7 @@ func TestHTTPTransportTimeout(t *testing.T) {
 			case <-done:
 				return
 			case <-time.After(time.Second):
-				t.Fatal("deadline not executed")
+				t.Error("deadline not executed")
 			}
 		}()
 
@@ -432,7 +434,7 @@ func TestHttpTransportListenerNetListener(t *testing.T) {
 			case <-done:
 				return
 			case <-time.After(time.Second):
-				t.Fatal("deadline not executed")
+				t.Error("deadline not executed")
 			}
 		}()
 
