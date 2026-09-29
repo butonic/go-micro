@@ -4,11 +4,9 @@ go 1.26.0
 
 require (
 	github.com/bitly/go-simplejson v0.5.1
-	github.com/ef-ds/deque v1.0.4
 	github.com/evanphx/json-patch/v5 v5.9.11
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/fsouza/go-dockerclient v1.13.3
-	github.com/go-acme/lego/v4 v4.35.2
 	github.com/go-git/go-git/v5 v5.19.2
 	github.com/gobwas/httphead v0.1.0
 	github.com/gobwas/pool v0.2.1 // indirect
@@ -16,7 +14,6 @@ require (
 	github.com/golang/protobuf v1.5.4
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/handlers v1.5.2
-	github.com/imdario/mergo v0.3.16
 	github.com/miekg/dns v1.1.73
 	github.com/nxadm/tail v1.4.11
 	github.com/oxtoacart/bpool v0.0.0-20190530202638-03653db5a59c
@@ -31,12 +28,14 @@ require (
 )
 
 require (
+	dario.cat/mergo v1.0.2
+	github.com/ef-ds/deque/v2 v2.0.2
+	github.com/go-acme/lego/v5 v5.5.2
 	github.com/go-micro/plugins/v4/server/grpc v1.2.0
 	github.com/gorilla/websocket v1.5.3
 )
 
 require (
-	dario.cat/mergo v1.0.2 // indirect
 	github.com/Azure/go-ansiterm v0.0.0-20260917205352-e937bb47801a // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/ProtonMail/go-crypto v1.5.2 // indirect
@@ -62,6 +61,7 @@ require (
 	github.com/moby/sys/user v0.4.1 // indirect
 	github.com/moby/sys/userns v0.2.1 // indirect
 	github.com/moby/term v0.5.2 // indirect
+	github.com/onsi/gomega v1.37.0 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/pjbgf/sha1cd v0.6.0 // indirect

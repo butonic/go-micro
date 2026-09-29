@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ef-ds/deque"
+	"github.com/ef-ds/deque/v2"
 	"github.com/pkg/errors"
 	"go-micro.dev/v4/store"
 )
@@ -21,7 +21,7 @@ type Sync interface {
 
 type syncStore struct {
 	storeOpts           store.Options
-	pendingWrites       []*deque.Deque
+	pendingWrites       []*deque.Deque[*internalRecord]
 	pendingWriteTickers []*time.Ticker
 	syncOpts            Options
 	sync.RWMutex
@@ -61,10 +61,10 @@ func (c *syncStore) Init(opts ...store.Option) error {
 			return errors.Wrapf(err, "Store %s failed to Init()", s.String())
 		}
 	}
-	c.pendingWrites = make([]*deque.Deque, len(c.syncOpts.Stores)-1)
+	c.pendingWrites = make([]*deque.Deque[*internalRecord], len(c.syncOpts.Stores)-1)
 	c.pendingWriteTickers = make([]*time.Ticker, len(c.syncOpts.Stores)-1)
 	for i := 0; i < len(c.pendingWrites); i++ {
-		c.pendingWrites[i] = deque.New()
+		c.pendingWrites[i] = deque.New[*internalRecord]()
 		c.pendingWrites[i].Init()
 		c.pendingWriteTickers[i] = time.NewTicker(c.syncOpts.SyncInterval * time.Duration(intpow(c.syncOpts.SyncMultiplier, int64(i))))
 	}

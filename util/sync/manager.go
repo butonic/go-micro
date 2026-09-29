@@ -52,10 +52,7 @@ func (c *syncStore) processQueue(index int) {
 		if !ok {
 			panic(errors.Errorf("retrieved an invalid value from the L%d sync queue", index+1))
 		}
-		ir, ok := r.(*internalRecord)
-		if !ok {
-			panic(errors.Errorf("retrieved a non-internal record from the L%d sync queue", index+1))
-		}
+		ir := r
 		if !ir.expiresAt.IsZero() && time.Now().After(ir.expiresAt) {
 			continue
 		}
